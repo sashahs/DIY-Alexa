@@ -39,9 +39,10 @@
 /* USER CODE BEGIN PD */
 /* Test-Schalter: 1 = an, 0 = aus */
 #define LED_TEST      0   // A1.2: LED-Balken hoch/runter zaehlen
-#define MIC_TEST      0   // A1.5: 1 s Mikrofonaufnahme beim Start
-#define MIC_PRINT_ALL 0   // A1.5: alle 16000 Werte ausgeben (Wav-Script), nur zusammen mit MIC_TEST 1
-#define RF_TEST       1   // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
+#define MIC_TEST      1   // A1.5: 1 s Mikrofonaufnahme beim Start
+#define MIC_PRINT_ALL 1   // A1.5: alle 16000 Werte ausgeben (Wav-Script), nur zusammen mit MIC_TEST 1
+#define RF_TEST       0   // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
+#define RF_SLOW_TEST  0
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -198,6 +199,16 @@ int main(void)
     printf("RF: OFF gesendet (%lu ms)\r\n", (unsigned long)(HAL_GetTick() - t));
     HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
     HAL_Delay(10000);
+#endif
+
+#if RF_SLOW_TEST
+    HAL_GPIO_WritePin(RF_SEND_GPIO_Port, RF_SEND_Pin, GPIO_PIN_RESET);
+    printf("PF13 LOW  -> DATA sollte ~5 V sein (Sender AN)\r\n");
+    HAL_Delay(3000);
+
+    HAL_GPIO_WritePin(RF_SEND_GPIO_Port, RF_SEND_Pin, GPIO_PIN_SET);
+    printf("PF13 HIGH -> DATA sollte ~0 V sein (Sender AUS)\r\n");
+    HAL_Delay(3000);
 #endif
 
     /* USER CODE END WHILE */
