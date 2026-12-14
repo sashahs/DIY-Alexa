@@ -16,6 +16,8 @@ extern "C" {
 
 void transmit(uint32_t highPulses, uint32_t lowPulses);
 void sendSequence(uint16_t bitSequence);
+void sendSequenceAsync(uint16_t bitSequence);
+uint8_t rfIsBusy(void);
 
 
 #ifdef __cplusplus

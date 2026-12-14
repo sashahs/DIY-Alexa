@@ -84,6 +84,11 @@ void micStart(void)
   HAL_I2S_Receive_DMA(&hi2s2, inputBuffer, I2S_BUF_SIZE);
 }
 
+void micSync(void)
+{
+    syncToNextHalf();
+}
+
 uint16_t micReadBlock(int32_t* out)
 {
   const uint16_t* src;
