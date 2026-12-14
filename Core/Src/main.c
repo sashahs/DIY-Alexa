@@ -43,8 +43,8 @@
 #define MIC_TEST      0   // A1.5: 1 s Mikrofonaufnahme beim Start
 #define MIC_PRINT_ALL 0   // A1.5: alle 16000 Werte ausgeben (Wav-Script), nur zusammen mit MIC_TEST 1
 #define RF_TEST       0  // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
-#define RF_SLOW_TEST  1
-#define VOLUME_TEST	  0
+#define RF_SLOW_TEST  0
+#define VOLUME_TEST	  1
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
