@@ -39,10 +39,10 @@
 /* USER CODE BEGIN PD */
 /* Test-Schalter: 1 = an, 0 = aus */
 #define LED_TEST      0   // A1.2: LED-Balken hoch/runter zaehlen
-#define MIC_TEST      1   // A1.5: 1 s Mikrofonaufnahme beim Start
-#define MIC_PRINT_ALL 1   // A1.5: alle 16000 Werte ausgeben (Wav-Script), nur zusammen mit MIC_TEST 1
-#define RF_TEST       0   // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
-#define RF_SLOW_TEST  0
+#define MIC_TEST      0   // A1.5: 1 s Mikrofonaufnahme beim Start
+#define MIC_PRINT_ALL 0   // A1.5: alle 16000 Werte ausgeben (Wav-Script), nur zusammen mit MIC_TEST 1
+#define RF_TEST       1   // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
+#define RF_SLOW_TEST  1
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -134,7 +134,7 @@ int main(void)
 #if MIC_TEST
   /* --- Mikrofon-Test (Aufgabe 1.5) --- */
   micStart();
-  HAL_Delay(3000);   // erste Werte des Mikrofons sind unbrauchbar -> 3 s warten
+  HAL_Delay(3000);   // 3 s warten
 
   printf("Aufnahme beginnt\r\n");
   uint32_t dauer = micRecord(recording, MIC_SAMPLE_RATE);   // 1 s = 16000 Samples
