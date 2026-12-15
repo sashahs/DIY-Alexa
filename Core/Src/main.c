@@ -27,6 +27,7 @@
 #include "mic.h"
 #include "timing.h"
 #include "rf.h"
+#include "volume.h"
 
 /* USER CODE END Includes */
 
@@ -41,8 +42,9 @@
 #define LED_TEST      0   // A1.2: LED-Balken hoch/runter zaehlen
 #define MIC_TEST      0   // A1.5: 1 s Mikrofonaufnahme beim Start
 #define MIC_PRINT_ALL 0   // A1.5: alle 16000 Werte ausgeben (Wav-Script), nur zusammen mit MIC_TEST 1
-#define RF_TEST       1   // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
-#define RF_SLOW_TEST  1
+#define RF_TEST       0  // A1.4: Steckdose alle 10 s an/aus, mit Zeitmessung im Terminal
+#define RF_SLOW_TEST  0
+#define VOLUME_TEST	  1
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -60,7 +62,9 @@ ETH_HandleTypeDef heth;
 
 I2S_HandleTypeDef hi2s2;
 DMA_HandleTypeDef hdma_spi2_rx;
+
 TIM_HandleTypeDef htim2;
+TIM_HandleTypeDef htim6;
 
 UART_HandleTypeDef huart3;
 
@@ -81,6 +85,7 @@ static void MX_USART3_UART_Init(void);
 static void MX_USB_OTG_FS_PCD_Init(void);
 static void MX_I2S2_Init(void);
 static void MX_TIM2_Init(void);
+static void MX_TIM6_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -125,16 +130,23 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   MX_I2S2_Init();
   MX_TIM2_Init();
+  MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
 
   ledsInit();
   HAL_TIM_Base_Start(&htim2);   // Timer fuer delay350Microseconds (A1.3)
   printf("DIY Alexa gestartet\r\n");
 
-#if MIC_TEST
+#if VOLUME_TEST
+    micStart();
+    HAL_Delay(3000);
+    micSync();
+#endif
+
+  #if MIC_TEST
   /* --- Mikrofon-Test (Aufgabe 1.5) --- */
   micStart();
-  HAL_Delay(3000);   // 3 s warten
+  HAL_Delay(3000);   // erste Werte des Mikrofons sind unbrauchbar -> 3 s warten
 
   printf("Aufnahme beginnt\r\n");
   uint32_t dauer = micRecord(recording, MIC_SAMPLE_RATE);   // 1 s = 16000 Samples
@@ -163,6 +175,11 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
+#if VOLUME_TEST
+    volumeUpdate();
+#endif
+
 #if LED_TEST
     /* A1.2 Test: LED-Balken hoch und runter */
     for (uint8_t n = 0; n <= ledCount(); n++)
@@ -388,6 +405,44 @@ static void MX_TIM2_Init(void)
   /* USER CODE BEGIN TIM2_Init 2 */
 
   /* USER CODE END TIM2_Init 2 */
+
+}
+
+/**
+  * @brief TIM6 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM6_Init(void)
+{
+
+  /* USER CODE BEGIN TIM6_Init 0 */
+
+  /* USER CODE END TIM6_Init 0 */
+
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+
+  /* USER CODE BEGIN TIM6_Init 1 */
+
+  /* USER CODE END TIM6_Init 1 */
+  htim6.Instance = TIM6;
+  htim6.Init.Prescaler = 83;
+  htim6.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim6.Init.Period = 349;
+  htim6.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_Base_Init(&htim6) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim6, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM6_Init 2 */
+
+  /* USER CODE END TIM6_Init 2 */
 
 }
 

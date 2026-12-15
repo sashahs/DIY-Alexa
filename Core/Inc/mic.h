@@ -21,6 +21,8 @@ extern "C" {
 
 void micStart(void); // DMA starten (einmal nach den MX_..._Init Aufrufen)
 
+void micSync(void);
+
 uint16_t micReadBlock(int32_t* out); // neuer Block da? -> 250 Samples nach out kopieren, Rueckgabe 250
 									// noch kein neuer Block -> Rueckgabe 0
 
